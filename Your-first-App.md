@@ -48,7 +48,7 @@ data Graphics = Graphics
   , objects :: [RenderShape]
   }
 ```
-First, there is a camera. It works rather similar to cameras in other game engines.
+First, have a look at the camera. It works how you would expect it to.
 ```haskell
 myCamera :: Camera
 myCamera = Camera
@@ -56,14 +56,19 @@ myCamera = Camera
   , cSize = V2 800 600
   }
 ```
-It determines which objects are shown on the screen. Instead of moving objects, you can translate the _cPos_. If you want to zoom in or zoom out, editing _cSize_ is the way to go.
+It determines which objects are shown on the screen by setting the viewport. Instead of moving all objects, you can translate the _cPos_. If you want to zoom in or zoom out, editing _cSize_ is the way to go.
 
-The shape I want to render is a filled, blue circle at the position (0,0) and with a radius of 100.
+The shape I want to render is a filled, blue circle at the position (0,0) and with a radius of 100 on a white background.
 ```haskell
 blueCircle :: RenderShape
 blueCircle = RS
-  { shape = Circle (V2 0 0) 100
-  , colour = Filled blue
+  { shape = Circle (V2 0 0) 100 (Filled blue)
+  , zIndex = 0
+  }
+
+whiteBackground :: RenderShape
+whiteBackground = RS
+  { shape = Rectangle (V2 0 0) (V2 800 600) (Filled white)
   , zIndex = 0
   }
 ```
@@ -80,6 +85,13 @@ Triangle
   , pointB :: V2 Double
   , pointC :: V2 Double
   }
+
+Image
+  { shapeCentre :: V2 Double
+  , size :: V2 Double
+  , sourceRect :: Maybe (V2 Double, V2 Double)
+  , imgPath :: String
+  }
 ```
 If you want an unfilled shape, just use ``Unfilled blue`` instead of ``Filled blue``.
 Regarding the colour, you can [create your own RGB color](https://www.stackage.org/haddock/lts-10.5/colour-2.3.4/Data-Colour-SRGB.html) or use [one of these](https://www.stackage.org/haddock/lts-10.5/colour-2.3.4/Data-Colour-Names.html).
@@ -91,13 +103,14 @@ mainSF = proc _ -> do
   returnA -< AppOutput
                { graphics = Graphics
                  { camera = myCamera
-                 , objects = [blueCircle]
+                 , objects = [whiteBackground, blueCircle]
                  }
                , sound = []
                , shouldExit = False
                }
 ```
-Now, the application should work and a blue circle should appear.
+
+Now you can start the app! If a blue circle appears, congrats!
 
 ![Screenshot](https://github.com/Simre1/yampa-sdl2/blob/master/examples/blue-circle.png)
 
@@ -105,8 +118,7 @@ Now, the application should work and a blue circle should appear.
 
 Here is a complete version of the code.
 
-```haskell
-{-# LANGUAGE Arrows #-}
+```haskell{-# LANGUAGE Arrows #-}
 
 import FRP.Yampa
 import YampaSDL2
@@ -121,7 +133,7 @@ mainSF = proc _ -> do
   returnA -< AppOutput
                { graphics = Graphics
                  { camera = myCamera
-                 , objects = [blueCircle]
+                 , objects = [whiteBackground, blueCircle]
                  }
                , sound = []
                , shouldExit = False
@@ -135,8 +147,13 @@ myCamera = Camera
 
 blueCircle :: RenderShape
 blueCircle = RS
-  { shape = Circle (V2 0 0) 100
-  , colour = Filled blue
+  { shape = Circle (V2 0 0) 100 (Filled blue)
+  , zIndex = 1
+  }
+
+whiteBackground :: RenderShape
+whiteBackground = RS
+  { shape = Rectangle (V2 0 0) (V2 800 600) (Filled white)
   , zIndex = 0
   }
 ```
