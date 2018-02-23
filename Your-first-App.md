@@ -62,33 +62,34 @@ The shape I want to render is a filled, blue circle at the position (0,0) and wi
 ```haskell
 blueCircle :: RenderShape
 blueCircle = RS
-  { shape = Circle (V2 0 0) 100 (Filled blue)
-  , zIndex = 0
+  { shapeCentre = V2 0 0
+  , shape = Circle 100 (Filled blue)
+  , zIndex = 1
   }
 
 whiteBackground :: RenderShape
 whiteBackground = RS
-  { shape = Rectangle (V2 0 0) (V2 800 600) (Filled white)
+  { shapeCentre = V2 0 0
+  , shape = Rectangle (V2 800 600) (Filled white)
   , zIndex = 0
   }
 ```
 Other shapes which are currently supported are:
 ```haskell
 Rectangle
-  { shapeCentre :: V2 Double
-  , rectSize :: V2 Double
+  { rectSize :: V2 Double
+  , colour :: ShapeColour
   }
 
 Triangle
-  { shapeCentre :: V2 Double
-  , pointA :: V2 Double
+  { pointA :: V2 Double
   , pointB :: V2 Double
   , pointC :: V2 Double
+  , colour :: ShapeColour  
   }
 
 Image
-  { shapeCentre :: V2 Double
-  , size :: V2 Double
+  { size :: V2 Double
   , sourceRect :: Maybe (V2 Double, V2 Double)
   , imgPath :: String
   }
@@ -118,7 +119,8 @@ Now you can start the app! If a blue circle appears, congrats!
 
 Here is a complete version of the code.
 
-```haskell{-# LANGUAGE Arrows #-}
+```haskell
+{-# LANGUAGE Arrows #-}
 
 import FRP.Yampa
 import YampaSDL2
@@ -147,13 +149,15 @@ myCamera = Camera
 
 blueCircle :: RenderShape
 blueCircle = RS
-  { shape = Circle (V2 0 0) 100 (Filled blue)
+  { shapeCentre = V2 0 0
+  , shape = Circle 100 (Filled blue)
   , zIndex = 1
   }
 
 whiteBackground :: RenderShape
 whiteBackground = RS
-  { shape = Rectangle (V2 0 0) (V2 800 600) (Filled white)
+  { shapeCentre = V2 0 0
+  , shape = Rectangle (V2 800 600) (Filled white)
   , zIndex = 0
   }
 ```
